@@ -101,4 +101,4 @@ I used the **Frigga Code0 VS Code Extension** throughout development and indepen
 ![AI Root-Cause Triage](./screenshots/dashboard2.png)
 
 ### 3. GuideLines to USe
-![AI Root-Cause Triage](./screenshots/GuidelinesToUse.png)
+![AI Root-Cause Triage](./screenshots/GuidelinesTOUse.png)
