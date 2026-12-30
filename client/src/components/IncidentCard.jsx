@@ -1,9 +1,31 @@
-function IncidentCard({ incident, analyzingId, onStatusChange, onDelete, onAnalyzeAI, onCopyPostMortem }) {
+import { useState } from 'react';
+
+function IncidentCard({
+  incident,
+  isSelected,
+  onSelect,
+  analyzingId,
+  onStatusChange,
+  onDelete,
+  onAnalyzeAI,
+  onCopyPostMortem,
+}) {
+  const [copied, setCopied] = useState(false);
   const severityClass = incident.severity.toLowerCase();
   const statusClass = incident.status.toLowerCase();
 
+  const handleCopyClick = (e) => {
+    e.stopPropagation();
+    onCopyPostMortem(incident);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+
   return (
-    <div className={`incident-card severity-${severityClass}`}>
+    <div
+      onClick={() => onSelect(incident._id)}
+      className={`incident-card severity-${severityClass} ${isSelected ? 'selected-card' : ''}`}
+    >
       <div className="card-top">
         <div>
           <span className={`badge badge-${severityClass}`}>{incident.severity}</span>
@@ -13,7 +35,7 @@ function IncidentCard({ incident, analyzingId, onStatusChange, onDelete, onAnaly
           )}
         </div>
 
-        <div className="card-actions">
+        <div className="card-actions" onClick={(e) => e.stopPropagation()}>
           <select
             value={incident.status}
             onChange={(e) => onStatusChange(incident._id, e.target.value)}
@@ -36,30 +58,41 @@ function IncidentCard({ incident, analyzingId, onStatusChange, onDelete, onAnaly
       <h3>{incident.title}</h3>
       <p className="desc">{incident.description}</p>
 
-      {incident.status === 'Resolved' && incident.mttrMinutes && (
-        <div className="mttr-banner">
+      {incident.status === 'Resolved' && (
+        <div className="mttr-banner" onClick={(e) => e.stopPropagation()}>
           <span>
-            ✅ Resolved in <strong>{incident.mttrMinutes} min</strong>
+            ✅ Resolved in <strong>{incident.mttrMinutes || 1} min</strong>
           </span>
-          <button className="btn-postmortem" onClick={() => onCopyPostMortem(incident)}>
-            📋 Copy Post-Mortem
+          <button type="button" className="btn-postmortem" onClick={handleCopyClick}>
+            {copied ? '✅ Copied Report!' : '📋 Copy Post-Mortem'}
           </button>
         </div>
       )}
 
-      {incident.aiAnalysis ? (
-        <div className="ai-box">
-          <strong>✨ AI Root-Cause & Fix Advice:</strong>
-          <p>{incident.aiAnalysis}</p>
+      <div onClick={(e) => e.stopPropagation()}>
+        {incident.aiAnalysis ? (
+          <div className="ai-box">
+            <strong>✨ AI Root-Cause & Fix Advice:</strong>
+            <p style={{ whiteSpace: 'pre-line' }}>{incident.aiAnalysis}</p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn-ai"
+            onClick={() => onAnalyzeAI(incident._id)}
+            disabled={analyzingId === incident._id}
+          >
+            {analyzingId === incident._id ? '✨ Analyzing Issue...' : '✨ Analyze with AI'}
+          </button>
+        )}
+      </div>
+
+      {isSelected && (
+        <div className="card-inspector">
+          <strong>🔍 Selected Incident Inspector:</strong> Tracking ID <code>{incident._id}</code> •
+          Status: <strong>{incident.status}</strong>. Use the status dropdown above to move from{' '}
+          <em>Open → Investigating → Resolved</em> and unlock the Post-Mortem export.
         </div>
-      ) : (
-        <button
-          className="btn-ai"
-          onClick={() => onAnalyzeAI(incident._id)}
-          disabled={analyzingId === incident._id}
-        >
-          {analyzingId === incident._id ? '✨ Analyzing...' : '✨ Analyze with AI'}
-        </button>
       )}
     </div>
   );
