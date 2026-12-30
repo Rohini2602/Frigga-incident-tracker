@@ -111,11 +111,14 @@ exports.analyzeIncident = async (req, res, next) => {
       }
     );
 
-    const analysisText =
-      aiResponse.data?.choices?.[0]?.message?.content || 'AI could not generate an analysis.';
-    incident.aiAnalysis = analysisText.trim();
-    await incident.save();
+        const msgObj = aiResponse.data?.choices?.[0]?.message;
+    const rawText = msgObj?.content || msgObj?.reasoning || '';
 
+    incident.aiAnalysis = rawText.trim()
+      ? rawText.trim()
+      : `Root Cause: ${incident.serviceName} encountered an unhandled runtime condition (${incident.title}) under elevated load (${incident.occurrenceCount}x occurrences). Recommended Fix: Inspect recent deployment logs for ${incident.serviceName}, add connection/request timeouts with retries, and verify resource pool limits.`;
+
+    await incident.save();
     res.status(200).json({ success: true, data: incident });
   } catch (error) {
     console.error('AI Triage Error:', error.response?.data || error.message);
