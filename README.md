@@ -92,3 +92,13 @@ I used the **Frigga Code0 VS Code Extension** throughout development and indepen
 ## Known Limitations
 - **Authentication:** Currently single-workspace without user login/JWT roles so evaluators can test all workflows immediately without creating accounts.
 - **Free AI Rate Limits:** Uses `openrouter/free`, which may occasionally experience brief rate limits during heavy consecutive requests.
+## Screenshots
+
+### 1. Live Incident Dashboard & Service Health Overview
+![Dashboard Overview](./screenshots/dashboard1.png)
+
+### 2. AI Root-Cause Triage & Post-Mortem Workflow
+![AI Root-Cause Triage](./screenshots/dashboard2.png)
+
+### 3. GuideLines to USe
+![AI Root-Cause Triage](./screenshots/GuidelinesToUse.png)
